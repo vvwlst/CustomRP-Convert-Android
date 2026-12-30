@@ -1,1 +1,20 @@
-
+name: APK
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          7z x sdk.7z.001
+          unzip -q CustomRP-Android.zip
+          mkdir -p CustomRP-Android/app/libs
+          cp discord_partner_sdk.aar CustomRP-Android/app/libs/
+          find CustomRP-Android -exec touch {} +
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - run: gradle -p CustomRP-Android assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: CustomRP-apk, path: CustomRP-Android/app/build/outputs/apk/debug/*.apk }
